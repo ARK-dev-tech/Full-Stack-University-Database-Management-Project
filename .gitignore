@@ -1,0 +1,28 @@
+# Dependencies
+/node_modules
+
+# Logs
+/npm-debug.log
+/yarn-error.log
+/lerna-debug.log
+
+# Environment Files
+# CRUCIAL: Never commit your secrets or database connection strings!
+.env
+.env.local
+.env.development
+.env.production
+
+# Coverage/Build/Output Directories
+/coverage
+/dist
+/build
+/temp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Runtime data
+*.log
+*.pid

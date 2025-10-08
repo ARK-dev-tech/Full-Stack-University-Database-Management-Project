@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Task 5 - Hierarchical Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        /* this da CSS */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            padding: 20px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #2a4b7c;
+        }
+
+        h2 {
+            margin-top: 30px;
+            color: #2a4b7c;
+        }
+
+        h3 {
+            font-size: 16px;
+            text-align: left;
+            margin-bottom: 10px;
+            margin-left: 10px;
+            color: #2a4b7c;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+            background-color: white;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px 18px;
+            
+            text-align: center;
+        }
+
+        #crd {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 10px;
+            margin-left: 10px;
+            color: #2a4b7c;
+        }
+
+        th {
+            background-color: #e2e8f0;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #f1f5fa;
+        }
+
+        button {
+            margin: 5px;
+            padding: 8px 14px;
+            background-color: #2a4b7c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1c355a;
+        }
+        
+        button.selected {
+            background-color: #1c355a;
+            border: 2px solid #5a7b9c;
+        }
+
+        select {
+            margin-left: 10px;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            min-width: 200px;
+        }
+
+        a {
+            color: #2a4b7c;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        a:hover {
+            color: #16325c;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Database Project</h1>
+    <h2 id="crd">Made By: Abdul Rafay Khan</h2>
+
+    <div x-data="studentsApp()" x-init="loadYears()">
+
+        <template x-if="loading">
+            <p style="color: blue; font-weight: bold;">Loading...</p>
+        </template>
+
+        <template x-if="error">
+            <p x-text="error" class="error"></p>
+        </template>
+        
+        <hr style="margin: 20px 0;">
+
+        <h3>1. Select Year:</h3>
+        <template x-for="year in years" :key="year.year">
+            <button 
+                @click="fetchClasses(year.year)" 
+                :class="{'selected': selectedYear === year.year}" 
+                x-text="year.year">
+            </button>
+        </template>
+
+        <div x-show="classes.length > 0" style="margin-top: 20px;">
+            <h3>2. Select Class for <span x-text="selectedYear" style="color:#2a4b7c;"></span>:</h3>
+            <select x-model="selectedClass" @change="fetchSemesters">
+                <option value="" selected disabled>-- Select Class --</option> 
+                <template x-for="c in classes" :key="c.class">
+                    <option :value="c.class" x-text="c.class"></option>
+                </template>
+            </select>
+        </div>
+
+        <div x-show="semesters.length > 0" style="margin-top: 20px;">
+            <h3>3. Select Semester in <span x-text="selectedClass" style="color:#2a4b7c;"></span>:</h3>
+            <select x-model="selectedSemester" @change="findRecapIDAndAnalyze">
+                <option value="" selected disabled>-- Select Semester --</option>
+                <template x-for="s in semesters" :key="s.semester">
+                    <option :value="s.semester" x-text="s.semester"></option>
+                </template>
+            </select>
+        </div>
+        
+        <hr x-show="filteredRecapID" style="margin: 20px 0;">
+
+        <div x-show="gradeAnalysis.length > 0">
+            <h2 style="margin-top: 0;">Grade Analysis for Recapsheet ID: 
+                <span x-text="filteredRecapID" style="color:#2a4b7c;"></span> 
+            </h2>
+
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Recap ID</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Class</th>
+                        <th>Total Students</th>
+                        <th colspan="2">A+</th>
+                        <th colspan="2">A</th>
+                        <th colspan="2">A-</th>
+                        <th colspan="2">B+</th>
+                        <th colspan="2">B</th>
+                        <th colspan="2">B-</th>
+                        <th colspan="2">C+</th>
+                        <th colspan="2">C</th>
+                        <th colspan="2">C-</th>
+                        <th colspan="2">D</th>
+                        <th colspan="2">F</th>
+                        <th>Avg GPA</th>
+                    </tr>
+                    <tr>
+                        <th colspan="5"></th>
+                        <th>Count</th><th>%</th><th>Count</th><th>%</th><th>Count</th><th>%</th>
+                        <th>Count</th><th>%</th><th>Count</th><th>%</th><th>Count</th><th>%</th>
+                        <th>Count</th><th>%</th><th>Count</th><th>%</th><th>Count</th><th>%</th>
+                        <th>Count</th><th>%</th><th>Count</th><th>%</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="g in gradeAnalysis" :key="g.rid">
+                        <tr>
+                            <td>
+                                <a href="#" @click.prevent="studentRID(g.rid)" x-text="g.rid" style="color:blue;"></a>
+                            </td>
+                            <td x-text="g.semester"></td>
+                            <td x-text="g.year"></td>
+                            <td x-text="g.class"></td>
+                            <td x-text="g['Total Students']"></td>
+                            
+                            <td x-text="g['A+']"></td><td x-text="g['A+ %'] + '%'"></td>
+                            <td x-text="g['A']"></td><td x-text="g['A %'] + '%'"></td>
+                            <td x-text="g['A-']"></td><td x-text="g['A- %'] + '%'"></td>
+                            <td x-text="g['B+']"></td><td x-text="g['B+ %'] + '%'"></td>
+                            <td x-text="g['B']"></td><td x-text="g['B %'] + '%'"></td>
+                            <td x-text="g['B-']"></td><td x-text="g['B- %'] + '%'"></td>
+                            <td x-text="g['C+']"></td><td x-text="g['C+ %'] + '%'"></td>
+                            <td x-text="g['C']"></td><td x-text="g['C %'] + '%'"></td>
+                            <td x-text="g['C-']"></td><td x-text="g['C- %'] + '%'"></td>
+                            <td x-text="g['D']"></td><td x-text="g['D %'] + '%'"></td>
+                            <td x-text="g['F']"></td><td x-text="g['F %'] + '%'"></td>
+                            
+                            <td x-text="g['Average GPA']"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+
+        <div x-show="studentList.length > 0" style="margin-top: 30px;">
+            <h2>Students in Recapsheet ID: <span x-text="selectedStudentRID"></span></h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Registration Number</th>
+                        <th>Name</th>
+                        <th>Semester</th>
+                        <th>Year</th>
+                        <th>Class</th>
+                        <th>Total Marks</th>
+                        <th>Obtained Marks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="stu in studentList" :key="stu.regno">
+                        <tr>
+                            <td x-text="stu.regno"></td>
+                            <td x-text="stu.name"></td>
+                            <td x-text="stu.semester"></td>
+                            <td x-text="stu.year"></td>
+                            <td x-text="stu.class"></td>
+                            <td x-text="stu['Total Marks']"></td>
+                            <td x-text="stu['Obtained Marks']"></td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function studentsApp() {
+            return {
+                years: [],
+                selectedYear: null,
+                classes: [],
+                selectedClass: "",
+                semesters: [],
+                selectedSemester: "",
+                filteredRecapID: null,
+
+                gradeAnalysis: [],
+                loading: false,
+                error: null,
+                selectedStudentRID: null,
+                studentList: [],
+
+                // Loading Years
+                async loadYears() {
+                    this.loading = true;
+                    try {
+                        const res = await fetch('/api/students/years');
+                        this.years = await res.json();
+                    } catch (err) {
+                        this.error = "Error loading years";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                // Classes
+                async fetchClasses(year) {
+                    this.selectedYear = year;
+                    this.selectedClass = "";
+                    this.selectedSemester = "";
+                    this.classes = [];
+                    this.semesters = [];
+                    this.gradeAnalysis = [];
+                    this.studentList = [];
+                    this.filteredRecapID = null;
+
+                    this.loading = true;
+                    this.error = null;
+                    try {
+                        const res = await fetch(`/api/students/classes/${year}`);
+                        this.classes = await res.json();
+                    } catch (err) {
+                        this.error = "Failed to load classes";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                // Semesters
+                async fetchSemesters() {
+                    if (!this.selectedClass) return;
+                    this.selectedSemester = "";
+                    this.semesters = [];
+                    this.gradeAnalysis = [];
+                    this.studentList = [];
+                    this.filteredRecapID = null;
+
+                    this.loading = true;
+                    this.error = null;
+                    try {
+                        // Class names must be URI encoded as they can contain spaces
+                        const res = await fetch(`/api/students/semesters/${this.selectedYear}/${encodeURIComponent(this.selectedClass)}`);
+                        this.semesters = await res.json();
+                    } catch (err) {
+                        this.error = "Failed to load semesters";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                // RID
+                async findRecapIDAndAnalyze() {
+                    if (!this.selectedSemester) return;
+
+                    this.loading = true;
+                    this.error = null;
+                    this.gradeAnalysis = [];
+                    this.studentList = [];
+
+                    try {
+                        const res = await fetch(`/api/students/recapid/${this.selectedYear}/${encodeURIComponent(this.selectedClass)}/${this.selectedSemester}`);
+                        const data = await res.json();
+                        
+                        if (data.rid) {
+                            this.filteredRecapID = data.rid;
+                            await this.fetchGradeAnalysisByRID(data.rid);
+                        } else {
+                            this.error = "No Recapsheet found for this selection.";
+                            this.filteredRecapID = null;
+                        }
+
+                    } catch (err) {
+                        this.error = "Failed to fetch Recapsheet ID.";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                
+                // Analysis for a Single RID
+                async fetchGradeAnalysisByRID(rid) {
+                    this.loading = true;
+                    this.error = null;
+                    this.gradeAnalysis = [];
+                    this.selectedSort = "default"; // Reset sort for new analysis
+
+                    try {
+                        const res = await fetch(`/api/students/grade-analysis/rid/${rid}`);
+                        this.gradeAnalysis = await res.json();
+                    } catch (err) {
+                        this.error = "Failed to load grade analysis.";
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+                
+                // Student List (clicking RID link)
+                async studentRID(rid) {
+                    this.selectedStudentRID = rid;
+                    this.studentList = [];
+                    this.error = null;
+                    this.loading = true;
+                    try {
+                        const res = await fetch(`/api/students/rid/${rid}/students`);
+                        if (!res.ok) {
+                            throw new Error(`Failed to fetch students for RID ${rid}: ${res.status}`);
+                        }
+                        this.studentList = await res.json();
+                    } catch (err){
+                        console.error("Error fetching students:", err);
+                        this.error = "Failed to load student data. Please try again.";
+                    } finally{
+                        this.loading = false;
+                    }
+                }
+            }
+        }
+
+        // Redirect local file access :)
+        if (location.protocol === "file:"){
+        }
+    </script>
+
+</body>
+
+</html>
