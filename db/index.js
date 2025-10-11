@@ -3,7 +3,7 @@
 const { Pool } = require('pg');
 
 const pool = new Pool({
-    connectionString: 'postgresql://projectdb_owner:npg_sTMzPGkFo5x7@ep-rough-band-a1osqtep-pooler.ap-southeast-1.aws.neon.tech/projectdb?sslmode=require',
+    connectionString: process.env.DATABASE_URL,
     ssl: {
         rejectUnauthorized: false
     }

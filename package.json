@@ -3,15 +3,27 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node server.js",
+    "start": "node server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "University Grade Analysis Project",
   "dependencies": {
     "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "pg": "^8.16.0"
-  }
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ARK-dev-tech/Full-Stack-University-Database-Management-Project.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ARK-dev-tech/Full-Stack-University-Database-Management-Project/issues"
+  },
+  "homepage": "https://github.com/ARK-dev-tech/Full-Stack-University-Database-Management-Project#readme"
 }
